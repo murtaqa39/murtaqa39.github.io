@@ -1,0 +1,10 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "app.murtaqa",
+    "sha256_cert_fingerprints": [
+      "09:5C:5A:4F:FD:E3:EE:A3:43:6A:E9:20:4F:EB:83:2D:EA:55:4B:69:CB:13:11:B1:0E:5A:7F:6E:25:0F:DD:B1"
+    ]
+  }
+}]
