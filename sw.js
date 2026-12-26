@@ -1,6 +1,6 @@
 /* مُرتقى — عامل الخدمة: يحفظ ملفّات التطبيق على الجهاز لفتح سريع ودون اتّصال.
    لا يمرّ عبره شيء من بيانات Supabase. */
-const CACHE = 'murtaqa-2094702b81';
+const CACHE = 'murtaqa-b12251ad82';
 const SHELL = ["./", "index.html", "manifest.webmanifest", "css/app.css", "css/cloud.css", "js/config.js", "js/cloud.js", "js/vendor/qrcode.min.js", "js/quran.js", "js/core.js", "js/views.js", "js/library.js", "js/office.js", "js/bulk.js", "icons/icon.svg", "icons/icon-192.png", "icons/apple-touch-icon.png", "icons/favicon-32.png", "fonts/markazi-arabic.woff2", "fonts/markazi-latin.woff2", "fonts/naskh-arabic.woff2", "fonts/readex-latin.woff2", "logos/awtad-mark.webp", "logos/intro-gold.webp", "logos/intro-ink.webp", "logos/intro-rahl.webp", "logos/manhal-mark.webp", "logos/murtaqa-mark.webp", "logos/nour-mark.webp", "logos/rawahil-mark.webp", "logos/sabili-mark.webp", "logos/zad-mark.webp"];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -24,8 +24,10 @@ self.addEventListener('fetch', (e) => {
   // ملفّات التطبيق المحفوظة مع هذه النسخة: من الجهاز فورًا، فيُفتح التطبيق دون انتظار الشبكة.
   // والتحديث يصل بعامل خدمةٍ جديد (رقم نسخته من بصمة الملفّات) فيعرض التطبيق «تحديث الآن».
   const rel = u.pathname.slice(new URL(self.registration.scope).pathname.length) || './';
-  if (req.mode === 'navigate' || SHELL.includes(rel)) {
-    e.respondWith(caches.open(CACHE).then(async c => (await c.match(req.mode === 'navigate' ? './index.html' : req, { ignoreSearch: true })) ||
+  // وصفحات «حول» و«الخصوصيّة» و«حذف الحساب» صفحات قائمة بنفسها: لا يُفتح التطبيق مكانها
+  const app = req.mode === 'navigate' && (rel === './' || rel === 'index.html');
+  if (app || (req.mode !== 'navigate' && SHELL.includes(rel))) {
+    e.respondWith(caches.open(CACHE).then(async c => (await c.match(app ? './index.html' : req, { ignoreSearch: true })) ||
       fetch(req).then(r => { if (r.ok) c.put(req, r.clone()); return r; })));
     return;
   }
